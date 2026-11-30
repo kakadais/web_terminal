@@ -42,7 +42,7 @@ TOTP는 피싱에 완전히 강하지 않다. 더 높은 보증이 필요하면 
 
 ## 검증
 
-`npm test`는 새 비밀번호 정책, OTP 시간 창, 복구 코드, 실패 횟수 제한, staged 비밀정보 차단과 기존 터미널 회귀 검사를 실행한다. `VERIFY_AUTH_ISOLATED=1 VERIFY_URL=http://127.0.0.1:5176 node scripts/verify-security.cjs`는 **별도 복사본과 폐기 가능한 로컬 MongoDB**에서만 실행한다. 이 검사는 비밀번호를 바꿨다가 원래 값으로 복구하고, 기본 변경 API 차단·다른 기기 세션 폐기·MFA 유지를 검사하며 로그인 제한까지 소진한다. 실패 시 QA DB는 폐기한다. 운영 또는 사용 중인 개발 DB에 실행하지 않는다. 시도 제한이 풀린 뒤 `scripts/verify-transfers.cjs`로 실제 SSH 파일 전송도 확인한다.
+`npm test`는 새 비밀번호 정책, OTP 시간 창, 복구 코드, 실패 횟수 제한, staged 비밀정보 차단과 기존 터미널 회귀 검사를 실행한다. `VERIFY_AUTH_ISOLATED=1 VERIFY_URL=http://127.0.0.1:5178 node scripts/verify-security.cjs`는 **별도 복사본과 폐기 가능한 로컬 MongoDB**에서만 실행한다. QA 기본 포트는 5178이며, 이전·현재 운영 포트인 5160과 5176은 거부한다. 이 검사는 비밀번호를 바꿨다가 원래 값으로 복구하고, 기본 변경 API 차단·다른 기기 세션 폐기·MFA 유지를 검사하며 로그인 제한까지 소진한다. 실패 시 QA DB는 폐기한다. 운영 또는 사용 중인 개발 DB에 실행하지 않는다. 시도 제한이 풀린 뒤 `scripts/verify-transfers.cjs`로 실제 SSH 파일 전송도 확인한다.
 
 같은 격리 조건에서 `scripts/verify-password-terminal.cjs`는 두 브라우저 연결에 터미널을 열고 비밀번호 변경 시 양쪽 터미널과 로그인이 모두 종료되는지 검사한 뒤 QA 암호를 원래 값으로 복구한다. 로그인 시도 제한이 풀린 뒤 실행한다.
 

@@ -10,7 +10,7 @@ const envFile = process.env.ENV_FILE || path.join(root, '.env.local');
 const development = process.argv.includes('--dev');
 const env = startEnvironment(dotenv.parse(fs.readFileSync(envFile)), process.env, development);
 env.WEB_TERMINAL_PTY_PATH = buildNative(env);
-const child = spawn('meteor', ['run', '--port', env.PORT || '5160'], {
+const child = spawn('meteor', ['run', '--port', env.PORT || '5176'], {
   cwd: root, env, stdio: 'inherit',
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {

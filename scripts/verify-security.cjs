@@ -5,10 +5,10 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 const { authenticator } = require('../lib/auth-security.cjs');
 const env = require('dotenv').parse(fs.readFileSync(process.env.ENV_FILE || '.env.local'));
-const url = process.env.VERIFY_URL || 'http://127.0.0.1:5176';
+const url = process.env.VERIFY_URL || 'http://127.0.0.1:5178';
 const target = new URL(url);
 if (process.env.VERIFY_AUTH_ISOLATED !== '1' || !['127.0.0.1', 'localhost'].includes(target.hostname)
-  || !target.port || target.port === '5160') {
+  || !target.port || ['5160', '5176'].includes(target.port)) {
   throw Error('Use VERIFY_AUTH_ISOLATED=1 with a disposable local DB and separate port. This test changes passwords/MFA and revokes sessions.');
 }
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));

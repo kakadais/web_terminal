@@ -4,10 +4,10 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 const env = require('dotenv').parse(fs.readFileSync(process.env.ENV_FILE || '.env.local'));
-const url = process.env.VERIFY_URL || 'http://127.0.0.1:5176';
+const url = process.env.VERIFY_URL || 'http://127.0.0.1:5178';
 const target = new URL(url);
 if (process.env.VERIFY_AUTH_ISOLATED !== '1' || !['localhost', '127.0.0.1'].includes(target.hostname)
-  || !target.port || target.port === '5160') throw Error('Use a disposable local QA database and VERIFY_AUTH_ISOLATED=1.');
+  || !target.port || ['5160', '5176'].includes(target.port)) throw Error('Use a disposable local QA database and VERIFY_AUTH_ISOLATED=1.');
 const temporaryPassword = crypto.randomBytes(32).toString('base64url');
 setTimeout(() => { console.error('Terminal auth QA exceeded its deadline'); process.exit(1); }, 3 * 60_000).unref();
 const wait = async predicate => {
