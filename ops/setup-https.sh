@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SSH_TARGET="nginx"
+SSH_TARGET="cafe24"
 REMOTE_WORK="/home/ubuntu/.web-terminal-nginx"
 mkdir -p "$PROJECT_DIR/.deploy"
 ssh "$SSH_TARGET" "mkdir -p '$REMOTE_WORK'; chmod 700 '$REMOTE_WORK'"
@@ -32,5 +32,5 @@ fi
 apply_site "$work/nginx-https.conf"
 sudo systemctl is-active certbot.timer
 sudo openssl x509 -in /etc/letsencrypt/live/terminal.digix.kr/fullchain.pem -noout -dates -subject
-printf 'HTTPS proxy configured for terminal.digix.kr → 192.168.1.4:5160\n'
+printf 'HTTPS proxy configured for terminal.digix.kr → 192.168.1.4:5176\n'
 REMOTE_HTTPS

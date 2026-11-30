@@ -1,6 +1,6 @@
 # Web Terminal
 
-Meteor 3.5.2 + React 기반의 로그인형 SSH 서버 관리 화면입니다. 운영 주소는 https://terminal.digix.kr 이고, nginx가 `server`의 `192.168.1.4:5160`으로 HTTP 및 WebSocket을 전달합니다.
+Meteor 3.5.2 + React 기반의 로그인형 SSH 서버 관리 화면입니다. 운영 주소는 https://terminal.digix.kr 이고, cafe24의 nginx가 `192.168.1.4:5176`으로 HTTP 및 WebSocket을 전달합니다. 운영 포트는 SIP 회피 포트인 5160과 겹치지 않도록 5176을 사용합니다.
 
 로그인 후 `계정 보안`에서 인증 앱 2단계 인증, 복구 코드, 로그인 기록과 모든 기기 로그아웃을 관리합니다. 새 탭에는 다시 로그인해야 합니다. 인증·암호 교체·Git 이력 정리 절차는 [보안 운영 문서](ops/SECURITY.md)를 참고하세요. 새 clone에서는 `npm ci` 후 `git config core.hooksPath .githooks`로 비밀정보 커밋 검사를 켭니다.
 
@@ -17,7 +17,7 @@ chmod 600 .env.local
 
 | 변수 | 용도 |
 | --- | --- |
-| `PORT`, `BIND_IP` | 운영 포트와 수신 IP. 현재 `5160`, `192.168.1.4`. |
+| `PORT`, `BIND_IP` | 운영 포트와 수신 IP. 현재 `5176`, `192.168.1.4`. |
 | `ROOT_URL` | 공개 주소. 현재 `https://terminal.digix.kr`. |
 | `HTTP_FORWARDED_COUNT` | 프록시 홉 수. 현재 nginx 1개. |
 | `MONGO_URL` | `127.0.0.1:27777/web_terminal`의 인증 URI. URI의 비밀번호는 URL 인코딩. |
@@ -166,10 +166,10 @@ tsz file1.zip file2.txt   # 여러 파일 다운로드
 
 ## 복구
 
-실패한 배포는 `.previous-release`와 `.runtime-node-version`을 보존합니다. 복구 대상이 이 프로젝트의 `release/` 아래인지 확인한 뒤, 다음 절차로 해당 릴리스의 코드와 환경변수를 함께 복원합니다. SSH config 및 DB는 릴리스 디렉터리에 보관하지 않습니다.
+실패한 배포는 `.previous-release`와 `.runtime-node-version`을 보존합니다. 복구 대상이 이 프로젝트의 `release/` 아래인지 확인한 뒤, 다음 절차로 해당 릴리스의 코드와 환경변수를 함께 복원합니다. 포트 변경을 되돌릴 때에는 백업한 공유 환경 파일과 `terminal.digix.kr` 전용 nginx 설정도 함께 복원하고, `nginx -t` 후 reload합니다. SSH config 및 DB는 릴리스 디렉터리에 보관하지 않습니다.
 
 ```bash
-ssh server
+ssh cafe24
 export NVM_DIR="$HOME/.nvm"
 . "$NVM_DIR/nvm.sh"
 root="$HOME/deploy/web_terminal"
@@ -187,7 +187,7 @@ mv -Tf "$root/.restore-link" "$root/current"
 pm2 delete web_terminal
 pm2 start "$root/current/main.js" --name web_terminal --cwd "$root/current" \
   --interpreter "$(command -v node)" --node-args="--max-old-space-size=384" --max-memory-restart 512M
-curl -fsS http://192.168.1.4:5160/health
+curl -fsS "http://$BIND_IP:$PORT/health"
 # PID, /proc/PID/cwd, ss -ltnp, 공개 HTTPS와 로그인을 확인한 뒤에 저장
 pm2 save
 ```
